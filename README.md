@@ -31,3 +31,33 @@ Uygulama; veteriner kliniğinin sunduğu hizmetleri, veteriner hekimlerin uzmanl
 - SQL Server / SQLite
 - ModelContextProtocol.AspNetCore (MCP C# SDK)
 - Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
+
+## Veritabanı Modeli (ER Diyagramı)
+
+```mermaid
+erDiagram
+    Clinic ||--o{ ClinicService : "sunar"
+    Clinic ||--o{ Veterinarian : "istihdam eder"
+    Veterinarian ||--o{ VeterinarianService : "verir"
+    ClinicService ||--o{ VeterinarianService : "atanır"
+    Veterinarian ||--o{ VeterinarianAvailability : "müsaitlik"
+    Pet ||--o{ VaccinationRecord : "aşı geçmişi"
+    Veterinarian ||--o{ VaccinationRecord : "uygular"
+    Pet ||--o{ Appointment : "randevu alır"
+    Veterinarian ||--o{ Appointment : "muayene eder"
+    ClinicService ||--o{ Appointment : "kapsar"
+```
+
+## 10 Aşamalı Geliştirme Planı
+
+- [x] **Faz 1:** Çözüm ve MVC proje iskeleti, temel domain varlıkları (`Clinic`, `ClinicService`, `Veterinarian`, `VeterinarianService`, `VeterinarianAvailability`, `Pet`, `VaccinationRecord`, `Appointment`) ve roller/enum tanımları
+- [ ] **Faz 2:** EF Core `ApplicationDbContext`, ASP.NET Core Identity, ilk migration ve Seed Data (Admin, Roller, örnek veriler)
+- [ ] **Faz 3:** Kimlik doğrulama (Kayıt, Giriş, Çıkış, Erişim Reddedildi) ve Bootstrap 5 temel arayüz/navigasyon
+- [ ] **Faz 4:** Admin Paneli — Klinik ve Hizmet CRUD + istemci/sunucu doğrulaması
+- [ ] **Faz 5:** Admin Paneli — Veteriner Hekim, uzmanlık, hizmet eşleştirme ve müsaitlik saatleri CRUD
+- [ ] **Faz 6:** Üye Paneli — Evcil Hayvan CRUD (fotoğraf yükleme + sahiplik koruması) ve Aşı Kayıtları CRUD
+- [ ] **Faz 7:** Ortak servis katmanı ve çakışma kontrollü randevu oluşturma akışı
+- [ ] **Faz 8:** Randevu onay/red mekanizması (Admin & Veteriner) ve hekim muayene notları
+- [ ] **Faz 9:** REST API ve LINQ tabanlı raporlama uçları (DTO + HTTP durum kodları)
+- [ ] **Faz 10:** MCP Sunucusu (`uygun_saatler`, `asi_takvimi`, `randevu_olustur`), son testler ve final `README.md` raporu
+
