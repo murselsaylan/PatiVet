@@ -1,0 +1,37 @@
+## .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+*.tmp
+
+## Secrets & Local Configuration
+appsettings.Development.json
+appsettings.Local.json
+appsettings.Production.json
+secrets.json
+.env
+.env.*
+
+## Databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+## IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+## Assignment Source Files
+OdevDosyasi-*.docx
