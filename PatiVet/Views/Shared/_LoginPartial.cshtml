@@ -1,0 +1,37 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav ms-auto align-items-lg-center">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+        var roleLabel = User.IsInRole(AppRoles.Admin) ? "Admin"
+                      : User.IsInRole(AppRoles.Veterinarian) ? "Veteriner"
+                      : "Üye";
+
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                @(currentUser?.FullName ?? User.Identity?.Name)
+                <span class="badge rounded-pill bg-light text-primary ms-1">@roleLabel</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><span class="dropdown-item-text small text-muted">@User.Identity?.Name</span></li>
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                    </form>
+                </li>
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+        </li>
+        <li class="nav-item ms-lg-2">
+            <a class="btn btn-light btn-sm text-primary fw-semibold" asp-controller="Account" asp-action="Register">Üye Ol</a>
+        </li>
+    }
+</ul>

@@ -1,8 +1,87 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model HomeIndexViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero p-4 p-md-5 mb-5 shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold">@(Model.Clinic?.Name ?? "PatiVet")</h1>
+            <p class="lead mb-4">
+                @(Model.Clinic?.Description ?? "Evcil dostlarınız için randevu ve sağlık takibi tek yerde.")
+            </p>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg text-primary fw-semibold me-2">Hemen Üye Ol</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Giriş Yap</a>
+            }
+        </div>
+        @if (Model.Clinic is not null)
+        {
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="bg-white bg-opacity-10 rounded-3 p-3 small">
+                    <div class="mb-1"><strong>Çalışma Saatleri:</strong> @Model.Clinic.OpeningTime.ToString("HH:mm") – @Model.Clinic.ClosingTime.ToString("HH:mm")</div>
+                    <div class="mb-1"><strong>Telefon:</strong> @Model.Clinic.Phone</div>
+                    <div><strong>Adres:</strong> @Model.Clinic.Address</div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section id="hizmetler" class="mb-5">
+    <h2 class="h4 mb-3">Hizmetlerimiz</h2>
+    @if (Model.Services.Count == 0)
+    {
+        <p class="text-muted">Henüz tanımlı hizmet bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            @foreach (var service in Model.Services)
+            {
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm card-hover">
+                        <div class="card-body">
+                            <h3 class="h6 card-title fw-semibold">@service.Name</h3>
+                            <p class="card-text small text-muted">@service.Description</p>
+                        </div>
+                        <div class="card-footer bg-white border-0 d-flex justify-content-between small">
+                            <span class="text-muted">⏱ @service.DurationMinutes dk</span>
+                            <span class="fw-semibold text-primary">@service.Price.ToString("N0") ₺</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section id="hekimler" class="mb-4">
+    <h2 class="h4 mb-3">Hekimlerimiz</h2>
+    @if (Model.Veterinarians.Count == 0)
+    {
+        <p class="text-muted">Henüz tanımlı hekim bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            @foreach (var vet in Model.Veterinarians)
+            {
+                var initials = string.Concat(vet.FullName.Replace("Vet. Hek.", "").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]));
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body d-flex gap-3">
+                            <span class="avatar flex-shrink-0">@initials</span>
+                            <div>
+                                <h3 class="h6 mb-1 fw-semibold">@vet.FullName</h3>
+                                <span class="badge bg-primary bg-opacity-10 text-primary mb-2">@vet.Specialization</span>
+                                <p class="small text-muted mb-0">@vet.Bio</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
