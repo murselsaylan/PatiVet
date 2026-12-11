@@ -1,0 +1,75 @@
+@model Clinic
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<partial name="_AdminNav" />
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">@Model.Name</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Address)</dt>
+                    <dd class="col-sm-8">@Model.Address</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Phone)</dt>
+                    <dd class="col-sm-8">@Model.Phone</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Email)</dt>
+                    <dd class="col-sm-8">@(Model.Email ?? "—")</dd>
+                    <dt class="col-sm-4">Çalışma Saatleri</dt>
+                    <dd class="col-sm-8">@Model.OpeningTime.ToString("HH:mm") – @Model.ClosingTime.ToString("HH:mm")</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Description)</dt>
+                    <dd class="col-sm-8">@(Model.Description ?? "—")</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white border-0 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Düzenle</a>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Hizmetler (@Model.Services.Count)</span>
+                <a asp-controller="ClinicServices" asp-action="Create" asp-route-clinicId="@Model.Id" class="btn btn-sm btn-outline-primary">+ Hizmet Ekle</a>
+            </div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var service in Model.Services.OrderBy(s => s.Name))
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a asp-controller="ClinicServices" asp-action="Details" asp-route-id="@service.Id">@service.Name</a>
+                        <span class="text-muted">
+                            @service.DurationMinutes dk · @service.Price.ToString("N2") ₺
+                            @if (!service.IsActive)
+                            {
+                                <span class="badge bg-secondary ms-1">Pasif</span>
+                            }
+                        </span>
+                    </li>
+                }
+                @if (Model.Services.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Henüz hizmet tanımlanmamış.</li>
+                }
+            </ul>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Veteriner Hekimler (@Model.Veterinarians.Count)</div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var vet in Model.Veterinarians.OrderBy(v => v.FullName))
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@vet.FullName</span>
+                        <span class="text-muted">@vet.Specialization</span>
+                    </li>
+                }
+                @if (Model.Veterinarians.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Bu klinikte kayıtlı hekim yok.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

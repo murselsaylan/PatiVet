@@ -1,0 +1,19 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => string.Equals(currentController, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+    <h1 class="h4 mb-0">⚙️ Yönetim Paneli</h1>
+    <ul class="nav nav-pills small">
+        <li class="nav-item">
+            <a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Genel Bakış</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @Active("Clinics")" asp-area="Admin" asp-controller="Clinics" asp-action="Index">Klinikler</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @Active("ClinicServices")" asp-area="Admin" asp-controller="ClinicServices" asp-action="Index">Hizmetler</a>
+        </li>
+    </ul>
+</div>

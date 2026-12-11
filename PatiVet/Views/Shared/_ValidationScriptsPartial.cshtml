@@ -1,2 +1,27 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // Sunucu tr-TR kültürüyle çalıştığı için istemci doğrulaması da virgüllü ondalıkları (ör. 1.250,50) kabul etmeli.
+    (function ($) {
+        if (!$ || !$.validator) return;
+
+        function parseTrNumber(value) {
+            return parseFloat(String(value).replace(/\./g, '').replace(',', '.'));
+        }
+
+        $.validator.methods.number = function (value, element) {
+            return this.optional(element) || /^-?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(value);
+        };
+
+        $.validator.methods.range = function (value, element, param) {
+            var number = parseTrNumber(value);
+            return this.optional(element) || (number >= param[0] && number <= param[1]);
+        };
+
+        $.extend($.validator.messages, {
+            required: "Bu alan zorunludur.",
+            number: "Lütfen geçerli bir sayı giriniz.",
+            email: "Lütfen geçerli bir e-posta adresi giriniz."
+        });
+    })(window.jQuery);
+</script>

@@ -1,0 +1,75 @@
+@model List<ClinicService>
+@{
+    ViewData["Title"] = "Hizmetler";
+    var onlyActive = ViewData["OnlyActive"] as bool? ?? false;
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <select name="clinicId" asp-items="@(ViewData["Clinics"] as SelectList)" class="form-select form-select-sm w-auto">
+            <option value="">Tüm klinikler</option>
+        </select>
+        <input type="search" name="q" value="@ViewData["Query"]" class="form-control form-control-sm w-auto" placeholder="Hizmet ara..." />
+        <div class="form-check form-check-inline mb-0">
+            <input class="form-check-input" type="checkbox" id="onlyActive" name="onlyActive" value="true" checked="@onlyActive" />
+            <label class="form-check-label small" for="onlyActive">Yalnızca aktifler</label>
+        </div>
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ Yeni Hizmet</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kriterlere uyan hizmet bulunamadı.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hizmet</th>
+                        <th>Klinik</th>
+                        <th class="text-end">Süre</th>
+                        <th class="text-end">Ücret</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@service.Name</div>
+                                <div class="small text-muted text-truncate" style="max-width: 22rem;">@service.Description</div>
+                            </td>
+                            <td>@service.Clinic?.Name</td>
+                            <td class="text-end text-nowrap">@service.DurationMinutes dk</td>
+                            <td class="text-end text-nowrap">@service.Price.ToString("N2") ₺</td>
+                            <td class="text-center">
+                                @if (service.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@service.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                <a asp-action="Edit" asp-route-id="@service.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@service.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

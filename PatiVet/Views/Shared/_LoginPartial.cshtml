@@ -18,7 +18,7 @@
                 <li><span class="dropdown-item-text small text-muted">@User.Identity?.Name</span></li>
                 <li><hr class="dropdown-divider" /></li>
                 <li>
-                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                         <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
                     </form>
                 </li>
@@ -28,10 +28,10 @@
     else
     {
         <li class="nav-item">
-            <a class="nav-link" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+            <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">Giriş Yap</a>
         </li>
         <li class="nav-item ms-lg-2">
-            <a class="btn btn-light btn-sm text-primary fw-semibold" asp-controller="Account" asp-action="Register">Üye Ol</a>
+            <a class="btn btn-light btn-sm text-primary fw-semibold" asp-area="" asp-controller="Account" asp-action="Register">Üye Ol</a>
         </li>
     }
 </ul>

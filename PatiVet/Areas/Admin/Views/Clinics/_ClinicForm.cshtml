@@ -1,0 +1,41 @@
+@model Clinic
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="0212 xxx xx xx" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Address" class="form-label"></label>
+        <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Address" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="OpeningTime" class="form-label"></label>
+        <input asp-for="OpeningTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="OpeningTime" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="ClosingTime" class="form-label"></label>
+        <input asp-for="ClosingTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="ClosingTime" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+</div>

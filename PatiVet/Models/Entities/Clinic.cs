@@ -31,9 +31,11 @@ public class Clinic
     [Display(Name = "Açıklama")]
     public string? Description { get; set; }
 
+    [Required(ErrorMessage = "Açılış saati zorunludur.")]
     [Display(Name = "Açılış Saati")]
     public TimeOnly OpeningTime { get; set; } = new(9, 0);
 
+    [Required(ErrorMessage = "Kapanış saati zorunludur.")]
     [Display(Name = "Kapanış Saati")]
     public TimeOnly ClosingTime { get; set; } = new(18, 0);
 

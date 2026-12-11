@@ -1,0 +1,23 @@
+@model ClinicService
+@{
+    ViewData["Title"] = "Yeni Hizmet";
+}
+
+<partial name="_AdminNav" />
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-4">Yeni Hizmet Ekle</h2>
+        <form asp-action="Create" method="post" novalidate>
+            <partial name="_ServiceForm" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

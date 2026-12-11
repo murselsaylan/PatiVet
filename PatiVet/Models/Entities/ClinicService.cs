@@ -7,7 +7,7 @@ public class ClinicService
 {
     public int Id { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Klinik seçimi zorunludur.")]
     [Display(Name = "Klinik")]
     public int ClinicId { get; set; }
     public Clinic? Clinic { get; set; }

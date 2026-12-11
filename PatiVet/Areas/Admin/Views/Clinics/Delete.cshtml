@@ -1,0 +1,27 @@
+@model Clinic
+@{
+    ViewData["Title"] = "Klinik Sil";
+    var blocked = Model.Veterinarians.Count > 0;
+}
+
+<partial name="_AdminNav" />
+
+<div class="card border-0 shadow-sm border-start border-danger border-4">
+    <div class="card-body p-4">
+        <h2 class="h5 text-danger mb-3">Klinik Sil</h2>
+        <p>
+            <strong>@Model.Name</strong> kliniğini silmek istediğinize emin misiniz?
+            Kliniğe bağlı <strong>@Model.Services.Count</strong> hizmet de silinecektir.
+        </p>
+        @if (blocked)
+        {
+            <div class="alert alert-warning small">
+                Bu klinikte <strong>@Model.Veterinarians.Count</strong> veteriner hekim kayıtlı. Hekimler taşınmadan veya silinmeden klinik silinemez.
+            </div>
+        }
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger" disabled="@blocked">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
