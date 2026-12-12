@@ -1,0 +1,33 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = "Hekim Sil";
+    var appointmentCount = ViewData["AppointmentCount"] as int? ?? 0;
+    var blocked = appointmentCount > 0;
+}
+
+<partial name="_AdminNav" />
+
+<div class="card border-0 shadow-sm border-start border-danger border-4">
+    <div class="card-body p-4">
+        <h2 class="h5 text-danger mb-3">Hekim Sil</h2>
+        <p>
+            <strong>@Model.Clinic?.Name</strong> kliniğindeki <strong>@Model.FullName</strong> (@Model.Specialization) kaydını silmek istediğinize emin misiniz?
+            Hekime ait <strong>@Model.VeterinarianServices.Count</strong> hizmet eşleştirmesi ve <strong>@Model.Availabilities.Count</strong> müsaitlik aralığı da silinecektir.
+            @if (Model.UserId is not null)
+            {
+                <span>Bağlı kullanıcı hesabı silinmez, yalnızca Veteriner rolü kaldırılır.</span>
+            }
+        </p>
+        @if (blocked)
+        {
+            <div class="alert alert-warning small">
+                Bu hekime ait <strong>@appointmentCount</strong> randevu bulunduğu için silinemez.
+                Geçmiş kayıtları korumak için hekimi <a asp-action="Edit" asp-route-id="@Model.Id">düzenleyip pasif</a> hâle getirebilirsiniz.
+            </div>
+        }
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger" disabled="@blocked">Evet, Sil</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

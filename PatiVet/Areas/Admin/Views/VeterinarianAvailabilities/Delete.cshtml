@@ -1,0 +1,22 @@
+@model VeterinarianAvailability
+@{
+    ViewData["Title"] = "Müsaitlik Aralığını Sil";
+}
+
+<partial name="_AdminNav" />
+
+<div class="card border-0 shadow-sm border-start border-danger border-4">
+    <div class="card-body p-4">
+        <h2 class="h5 text-danger mb-3">Müsaitlik Aralığını Sil</h2>
+        <p>
+            <strong>@Model.Veterinarian?.FullName</strong> için
+            <strong>@TurkishDays.Name(Model.DayOfWeek) @Model.StartTime.ToString("HH:mm") – @Model.EndTime.ToString("HH:mm")</strong>
+            müsaitlik aralığını silmek istediğinize emin misiniz?
+        </p>
+        <p class="text-muted small">Var olan randevular etkilenmez; ancak bu aralık için yeni randevu alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Index" asp-route-veterinarianId="@Model.VeterinarianId" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

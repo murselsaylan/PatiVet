@@ -1,0 +1,26 @@
+@model VeterinarianAvailability
+@{
+    ViewData["Title"] = "Yeni Müsaitlik Aralığı";
+    var veterinarianId = ViewData["VeterinarianId"] as int? ?? Model.VeterinarianId;
+}
+
+<partial name="_AdminNav" />
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-1">Yeni Müsaitlik Aralığı</h2>
+        <p class="text-muted small mb-4">@ViewData["VeterinarianName"]</p>
+        <form asp-action="Create" method="post" novalidate>
+            <input type="hidden" asp-for="VeterinarianId" />
+            <partial name="_AvailabilityForm" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" asp-route-veterinarianId="@veterinarianId" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

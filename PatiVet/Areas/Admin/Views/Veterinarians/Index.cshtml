@@ -1,0 +1,98 @@
+@model List<Veterinarian>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+    var onlyActive = ViewData["OnlyActive"] as bool? ?? false;
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+        <select name="clinicId" asp-items="@(ViewData["Clinics"] as SelectList)" class="form-select form-select-sm w-auto">
+            <option value="">Tüm klinikler</option>
+        </select>
+        <input type="search" name="q" value="@ViewData["Query"]" class="form-control form-control-sm w-auto" placeholder="Ad, uzmanlık veya e-posta..." />
+        <div class="form-check form-check-inline mb-0">
+            <input class="form-check-input" type="checkbox" id="onlyActive" name="onlyActive" value="true" checked="@onlyActive" />
+            <label class="form-check-label small" for="onlyActive">Yalnızca aktifler</label>
+        </div>
+        <button type="submit" class="btn btn-sm btn-outline-primary">Filtrele</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ Yeni Hekim</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kriterlere uyan veteriner hekim bulunamadı.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hekim</th>
+                        <th>Uzmanlık</th>
+                        <th>Klinik</th>
+                        <th class="text-center">Hizmet</th>
+                        <th class="text-center">Müsaitlik</th>
+                        <th class="text-center">Hesap</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vet in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@vet.FullName</div>
+                                <div class="small text-muted">@vet.Email</div>
+                            </td>
+                            <td>@vet.Specialization</td>
+                            <td>@vet.Clinic?.Name</td>
+                            <td class="text-center">@vet.VeterinarianServices.Count</td>
+                            <td class="text-center">
+                                @if (vet.Availabilities.Count == 0)
+                                {
+                                    <span class="badge bg-warning text-dark" title="Müsaitlik saati tanımlanmamış">Yok</span>
+                                }
+                                else
+                                {
+                                    <span>@(vet.Availabilities.Select(a => a.DayOfWeek).Distinct().Count()) <span class="text-muted small">gün</span></span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (vet.UserId is not null)
+                                {
+                                    <span class="badge bg-info text-dark">Bağlı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-muted border">Yok</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (vet.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                <a asp-controller="VeterinarianAvailabilities" asp-action="Index" asp-route-veterinarianId="@vet.Id" class="btn btn-sm btn-outline-info">Müsaitlik</a>
+                                <a asp-action="Edit" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@vet.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

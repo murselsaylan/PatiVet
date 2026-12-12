@@ -1,0 +1,35 @@
+@model VeterinarianAvailability
+@{
+    var clinicHours = ViewData["ClinicHours"] as string;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+@if (clinicHours is not null)
+{
+    <p class="text-muted small">Klinik çalışma saatleri: <strong>@clinicHours</strong>. Müsaitlik aralığı bu saatler içinde olmalıdır.</p>
+}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="DayOfWeek" class="form-label"></label>
+        <select asp-for="DayOfWeek" asp-items="@(ViewData["Days"] as SelectList)" class="form-select"></select>
+        <span asp-validation-for="DayOfWeek" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="StartTime" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        <span asp-validation-for="EndTime" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsAvailable" class="form-check-input" role="switch" />
+            <label asp-for="IsAvailable" class="form-check-label">Müsait (kapatılırsa bu aralıkta randevu alınamaz)</label>
+        </div>
+    </div>
+</div>

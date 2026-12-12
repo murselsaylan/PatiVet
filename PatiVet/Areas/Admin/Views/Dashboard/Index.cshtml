@@ -34,6 +34,9 @@
                 <div class="text-muted small">Veteriner Hekim</div>
                 <div class="display-6 fw-semibold text-primary">@Model.VeterinarianCount</div>
             </div>
+            <div class="card-footer bg-white border-0">
+                <a asp-controller="Veterinarians" asp-action="Index" class="small">Hekimleri yönet →</a>
+            </div>
         </div>
     </div>
     <div class="col">
@@ -58,6 +61,7 @@
         <div class="d-flex gap-2">
             <a asp-controller="Clinics" asp-action="Create" class="btn btn-outline-primary btn-sm">+ Yeni Klinik</a>
             <a asp-controller="ClinicServices" asp-action="Create" class="btn btn-primary btn-sm">+ Yeni Hizmet</a>
+            <a asp-controller="Veterinarians" asp-action="Create" class="btn btn-primary btn-sm">+ Yeni Hekim</a>
         </div>
     </div>
 </div>

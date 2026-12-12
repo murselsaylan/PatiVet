@@ -56,12 +56,15 @@
             </ul>
         </div>
         <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-semibold">Veteriner Hekimler (@Model.Veterinarians.Count)</div>
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Veteriner Hekimler (@Model.Veterinarians.Count)</span>
+                <a asp-controller="Veterinarians" asp-action="Create" asp-route-clinicId="@Model.Id" class="btn btn-sm btn-outline-primary">+ Hekim Ekle</a>
+            </div>
             <ul class="list-group list-group-flush small">
                 @foreach (var vet in Model.Veterinarians.OrderBy(v => v.FullName))
                 {
                     <li class="list-group-item d-flex justify-content-between">
-                        <span>@vet.FullName</span>
+                        <a asp-controller="Veterinarians" asp-action="Details" asp-route-id="@vet.Id">@vet.FullName</a>
                         <span class="text-muted">@vet.Specialization</span>
                     </li>
                 }

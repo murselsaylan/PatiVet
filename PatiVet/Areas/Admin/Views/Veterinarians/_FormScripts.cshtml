@@ -1,0 +1,38 @@
+<script>
+    // Hizmet listesini seçilen kliniğe göre filtreler; yeni hesap seçeneğine göre şifre alanını gösterir.
+    (function () {
+        var clinicSelect = document.getElementById('ClinicId');
+        var options = document.querySelectorAll('.service-option');
+        var noServiceInfo = document.getElementById('noServiceInfo');
+        var createAccount = document.getElementById('CreateAccount');
+        var userSelect = document.getElementById('UserId');
+        var passwordGroup = document.getElementById('passwordGroup');
+
+        function filterServices(clearHidden) {
+            var clinicId = clinicSelect.value;
+            var visible = 0;
+            options.forEach(function (el) {
+                var match = clinicId !== '' && el.dataset.clinic === clinicId;
+                el.classList.toggle('d-none', !match);
+                if (match) {
+                    visible++;
+                } else if (clearHidden) {
+                    el.querySelector('input[type=checkbox]').checked = false;
+                }
+            });
+            noServiceInfo.classList.toggle('d-none', visible > 0 || clinicId === '');
+        }
+
+        function toggleAccount() {
+            var creating = createAccount.checked;
+            passwordGroup.classList.toggle('d-none', !creating);
+            userSelect.disabled = creating;
+            if (creating) userSelect.value = '';
+        }
+
+        clinicSelect.addEventListener('change', function () { filterServices(true); });
+        createAccount.addEventListener('change', toggleAccount);
+        filterServices(false);
+        toggleAccount();
+    })();
+</script>

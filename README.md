@@ -54,7 +54,7 @@ erDiagram
 - [x] **Faz 2:** EF Core `ApplicationDbContext`, ASP.NET Core Identity, ilk migration ve Seed Data (Admin, Roller, örnek veriler)
 - [x] **Faz 3:** Kimlik doğrulama (Kayıt, Giriş, Çıkış, Erişim Reddedildi) ve Bootstrap 5 temel arayüz/navigasyon
 - [x] **Faz 4:** Admin Paneli — Klinik ve Hizmet CRUD + istemci/sunucu doğrulaması
-- [ ] **Faz 5:** Admin Paneli — Veteriner Hekim, uzmanlık, hizmet eşleştirme ve müsaitlik saatleri CRUD
+- [x] **Faz 5:** Admin Paneli — Veteriner Hekim, uzmanlık, hizmet eşleştirme ve müsaitlik saatleri CRUD
 - [ ] **Faz 6:** Üye Paneli — Evcil Hayvan CRUD (fotoğraf yükleme + sahiplik koruması) ve Aşı Kayıtları CRUD
 - [ ] **Faz 7:** Ortak servis katmanı ve çakışma kontrollü randevu oluşturma akışı
 - [ ] **Faz 8:** Randevu onay/red mekanizması (Admin & Veteriner) ve hekim muayene notları

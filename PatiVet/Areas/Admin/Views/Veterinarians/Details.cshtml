@@ -1,0 +1,109 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = Model.FullName;
+    var appointmentCount = ViewData["AppointmentCount"] as int? ?? 0;
+    var linkedUser = ViewData["LinkedUser"] as string;
+    var availabilities = Model.Availabilities
+        .OrderBy(a => TurkishDays.SortKey(a.DayOfWeek))
+        .ThenBy(a => a.StartTime)
+        .ToList();
+}
+
+<partial name="_AdminNav" />
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">
+                    @Model.FullName
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success align-middle fs-6">Aktif</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary align-middle fs-6">Pasif</span>
+                    }
+                </h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Specialization)</dt>
+                    <dd class="col-sm-8">@Model.Specialization</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ClinicId)</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Clinics" asp-action="Details" asp-route-id="@Model.ClinicId">@Model.Clinic?.Name</a>
+                    </dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Email)</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Phone)</dt>
+                    <dd class="col-sm-8">@(Model.Phone ?? "—")</dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.UserId)</dt>
+                    <dd class="col-sm-8">
+                        @if (linkedUser is not null)
+                        {
+                            <span>@linkedUser</span> <span class="badge bg-info text-dark ms-1">@AppRoles.Veterinarian</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Bağlı hesap yok — hekim sisteme giriş yapamaz.</span>
+                        }
+                    </dd>
+                    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Bio)</dt>
+                    <dd class="col-sm-8">@(Model.Bio ?? "—")</dd>
+                    <dt class="col-sm-4">Randevu Sayısı</dt>
+                    <dd class="col-sm-8">@appointmentCount</dd>
+                </dl>
+            </div>
+            <div class="card-footer bg-white border-0 d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Düzenle</a>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye Dön</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Verebildiği Hizmetler (@Model.VeterinarianServices.Count)</span>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Hizmetleri Düzenle</a>
+            </div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var vs in Model.VeterinarianServices.OrderBy(x => x.ClinicService?.Name))
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a asp-controller="ClinicServices" asp-action="Details" asp-route-id="@vs.ClinicServiceId">@vs.ClinicService?.Name</a>
+                        <span class="text-muted">@vs.ClinicService?.DurationMinutes dk · @vs.ClinicService?.Price.ToString("N2") ₺</span>
+                    </li>
+                }
+                @if (Model.VeterinarianServices.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Bu hekime henüz hizmet atanmamış.</li>
+                }
+            </ul>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Haftalık Müsaitlik</span>
+                <a asp-controller="VeterinarianAvailabilities" asp-action="Index" asp-route-veterinarianId="@Model.Id" class="btn btn-sm btn-outline-primary">Müsaitlik Saatlerini Yönet</a>
+            </div>
+            <ul class="list-group list-group-flush small">
+                @foreach (var slot in availabilities)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@TurkishDays.Name(slot.DayOfWeek)</span>
+                        <span>
+                            @slot.StartTime.ToString("HH:mm") – @slot.EndTime.ToString("HH:mm")
+                            @if (!slot.IsAvailable)
+                            {
+                                <span class="badge bg-secondary ms-1">Kapalı</span>
+                            }
+                        </span>
+                    </li>
+                }
+                @if (availabilities.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Müsaitlik saati tanımlanmamış; bu hekime randevu alınamaz.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

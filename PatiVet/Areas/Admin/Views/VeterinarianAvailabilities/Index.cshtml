@@ -1,0 +1,70 @@
+@model Veterinarian
+@{
+    ViewData["Title"] = $"Müsaitlik — {Model.FullName}";
+    var byDay = Model.Availabilities
+        .GroupBy(a => a.DayOfWeek)
+        .ToDictionary(g => g.Key, g => g.OrderBy(a => a.StartTime).ToList());
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="h5 mb-0">@Model.FullName — Haftalık Müsaitlik</h2>
+        <div class="text-muted small">
+            @Model.Specialization · @Model.Clinic?.Name
+            @if (Model.Clinic is not null)
+            {
+                <span>(Klinik: @Model.Clinic.OpeningTime.ToString("HH:mm") – @Model.Clinic.ClosingTime.ToString("HH:mm"))</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Veterinarians" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm">Hekim Detayı</a>
+        <a asp-action="Create" asp-route-veterinarianId="@Model.Id" class="btn btn-primary btn-sm">+ Yeni Aralık</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 10rem;">Gün</th>
+                    <th>Saat Aralıkları</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var day in TurkishDays.Week)
+                {
+                    <tr>
+                        <td class="fw-semibold">@TurkishDays.Name(day)</td>
+                        <td>
+                            @if (byDay.TryGetValue(day, out var slots))
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var slot in slots)
+                                    {
+                                        <div class="border rounded px-2 py-1 small d-flex align-items-center gap-2 @(slot.IsAvailable ? "" : "bg-light text-muted")">
+                                            <span class="fw-semibold">@slot.StartTime.ToString("HH:mm") – @slot.EndTime.ToString("HH:mm")</span>
+                                            @if (!slot.IsAvailable)
+                                            {
+                                                <span class="badge bg-secondary">Kapalı</span>
+                                            }
+                                            <a asp-action="Edit" asp-route-id="@slot.Id" class="link-primary">Düzenle</a>
+                                            <a asp-action="Delete" asp-route-id="@slot.Id" class="link-danger">Sil</a>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Müsait değil</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

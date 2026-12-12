@@ -49,7 +49,7 @@
                 @foreach (var vs in Model.VeterinarianServices.OrderBy(x => x.Veterinarian?.FullName))
                 {
                     <li class="list-group-item d-flex justify-content-between">
-                        <span>@vs.Veterinarian?.FullName</span>
+                        <a asp-controller="Veterinarians" asp-action="Details" asp-route-id="@vs.VeterinarianId">@vs.Veterinarian?.FullName</a>
                         <span class="text-muted">@vs.Veterinarian?.Specialization</span>
                     </li>
                 }

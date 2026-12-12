@@ -1,0 +1,103 @@
+@model VeterinarianFormViewModel
+@{
+    var services = ViewData["Services"] as List<ClinicService> ?? new List<ClinicService>();
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" placeholder="Örn. Vet. Hek. Ayşe Yılmaz" />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ClinicId" class="form-label"></label>
+        <select asp-for="ClinicId" asp-items="@(ViewData["Clinics"] as SelectList)" class="form-select" id="ClinicId">
+            <option value="">-- Klinik seçiniz --</option>
+        </select>
+        <span asp-validation-for="ClinicId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Specialization" class="form-label"></label>
+        <input asp-for="Specialization" class="form-control" placeholder="Örn. İç Hastalıkları, Cerrahi, Dermatoloji" />
+        <span asp-validation-for="Specialization" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="05xx xxx xx xx" />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Bio" class="form-label"></label>
+        <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Bio" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="IsActive" class="form-check-input" role="switch" />
+            <label asp-for="IsActive" class="form-check-label">Aktif (üyeler randevu alırken bu hekimi seçebilir)</label>
+        </div>
+    </div>
+</div>
+
+<hr class="my-4" />
+
+<h3 class="h6 mb-2">Verebildiği Hizmetler</h3>
+<p class="text-muted small mb-2">Yalnızca seçilen kliniğe ait hizmetler listelenir.</p>
+<span asp-validation-for="SelectedServiceIds" class="text-danger small d-block mb-2"></span>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2" id="serviceList">
+    @foreach (var service in services)
+    {
+        var checkboxId = $"service_{service.Id}";
+        <div class="col service-option" data-clinic="@service.ClinicId">
+            <div class="form-check border rounded px-5 py-2 h-100">
+                <input class="form-check-input" type="checkbox" name="SelectedServiceIds" id="@checkboxId"
+                       value="@service.Id" checked="@Model.SelectedServiceIds.Contains(service.Id)" />
+                <label class="form-check-label small" for="@checkboxId">
+                    <span class="fw-semibold">@service.Name</span>
+                    @if (!service.IsActive)
+                    {
+                        <span class="badge bg-secondary ms-1">Pasif</span>
+                    }
+                    <span class="d-block text-muted">@service.Clinic?.Name · @service.DurationMinutes dk</span>
+                </label>
+            </div>
+        </div>
+    }
+</div>
+<p class="text-muted small mt-2 d-none" id="noServiceInfo">Seçilen klinikte tanımlı hizmet yok.</p>
+
+<hr class="my-4" />
+
+<h3 class="h6 mb-2">Kullanıcı Hesabı</h3>
+<p class="text-muted small mb-2">
+    Hekimin sisteme giriş yapıp kendi randevularını görebilmesi için bir kullanıcı hesabına bağlanması gerekir.
+    Bağlanan hesaba otomatik olarak <strong>Veteriner</strong> rolü verilir.
+</p>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="UserId" class="form-label"></label>
+        <select asp-for="UserId" asp-items="@(ViewData["Users"] as SelectList)" class="form-select" id="UserId">
+            <option value="">-- Hesap bağlama --</option>
+        </select>
+        <span asp-validation-for="UserId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <div class="form-check mt-md-4 pt-md-2">
+            <input asp-for="CreateAccount" class="form-check-input" id="CreateAccount" />
+            <label asp-for="CreateAccount" class="form-check-label"></label>
+        </div>
+    </div>
+    <div class="col-md-6" id="passwordGroup">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+        <div class="form-text">Kullanıcı adı olarak hekimin e-posta adresi kullanılır.</div>
+    </div>
+</div>
