@@ -1,0 +1,32 @@
+@model Pet
+@{
+    ViewData["Title"] = "Evcil Hayvanı Sil";
+    var activeAppointments = ViewData["ActiveAppointmentCount"] as int? ?? 0;
+}
+
+<div class="card border-0 shadow-sm border-start border-danger border-4">
+    <div class="card-body p-4">
+        <h1 class="h5 text-danger mb-3">Evcil Hayvanı Sil</h1>
+        @if (activeAppointments > 0)
+        {
+            <div class="alert alert-warning">
+                <strong>@Model.Name</strong> için @activeAppointments bekleyen/onaylanmış randevu var.
+                Bu randevular iptal edilmeden kayıt silinemez.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Geri Dön</a>
+        }
+        else
+        {
+            <p>
+                <strong>@Model.Name</strong> (@Model.Species, @Model.Breed) kaydını silmek istediğinize emin misiniz?
+            </p>
+            <p class="text-muted small">
+                Bu işlem geri alınamaz. @Model.Vaccinations.Count aşı kaydı ve geçmiş randevular da silinecektir.
+            </p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

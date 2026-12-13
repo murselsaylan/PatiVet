@@ -1,0 +1,23 @@
+@model VaccinationRecord
+@{
+    ViewData["Title"] = "Aşı Kaydını Düzenle";
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h5 mb-1">Aşı Kaydını Düzenle</h1>
+        <p class="text-muted small mb-4">@ViewData["PetName"]</p>
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+            <input type="hidden" asp-for="Id" />
+            <partial name="_VaccinationForm" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-action="Index" asp-route-petId="@ViewData["PetId"]" class="btn btn-outline-secondary">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

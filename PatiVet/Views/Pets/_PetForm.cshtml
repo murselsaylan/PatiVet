@@ -1,0 +1,63 @@
+@model PetFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" placeholder="Ör. Pamuk" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Species" class="form-label"></label>
+        <input asp-for="Species" class="form-control" list="speciesOptions" placeholder="Ör. Kedi" />
+        <datalist id="speciesOptions">
+            @foreach (var option in PetFormViewModel.SpeciesOptions)
+            {
+                <option value="@option"></option>
+            }
+        </datalist>
+        <span asp-validation-for="Species" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <label asp-for="Breed" class="form-label"></label>
+        <input asp-for="Breed" class="form-control" placeholder="Ör. Tekir" />
+        <span asp-validation-for="Breed" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="BirthDate" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 col-md-4">
+        <label asp-for="WeightKg" class="form-label"></label>
+        <div class="input-group">
+            <input asp-for="WeightKg" class="form-control" inputmode="decimal" placeholder="Ör. 4,5" />
+            <span class="input-group-text">kg</span>
+        </div>
+        <span asp-validation-for="WeightKg" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Photo" class="form-label"></label>
+        <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+        <div class="form-text">JPG, PNG veya WEBP · en fazla 2 MB (isteğe bağlı)</div>
+        <span asp-validation-for="Photo" class="text-danger small"></span>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.ExistingPhotoPath))
+    {
+        <div class="col-12 d-flex align-items-center gap-3">
+            <img src="@Model.ExistingPhotoPath" alt="@Model.Name" class="pet-photo pet-photo-sm" />
+            <div class="form-check">
+                <input asp-for="RemovePhoto" class="form-check-input" />
+                <label asp-for="RemovePhoto" class="form-check-label"></label>
+            </div>
+            <span class="form-text">Yeni fotoğraf seçerseniz mevcut fotoğrafın yerini alır.</span>
+        </div>
+    }
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Alerji, kronik rahatsızlık, davranış notları vb."></textarea>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+</div>

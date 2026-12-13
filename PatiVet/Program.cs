@@ -68,6 +68,10 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+
+// Çalışma zamanında yüklenen dosyalar (wwwroot/uploads) derleme anında bilinmediği için
+// MapStaticAssets tarafından sunulmaz; bunlar için klasik statik dosya ara katmanı kullanılır.
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();

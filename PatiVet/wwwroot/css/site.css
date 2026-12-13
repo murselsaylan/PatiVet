@@ -85,3 +85,19 @@ html {
   display: block;
   margin-top: .25rem;
 }
+
+.pet-photo {
+  object-fit: cover;
+  border-radius: .75rem;
+  background: rgba(15, 118, 110, .08);
+}
+
+.pet-photo-sm {
+  width: 4rem;
+  height: 4rem;
+}
+
+.pet-photo-cover {
+  height: 16rem;
+  object-fit: cover;
+}

@@ -18,6 +18,9 @@ secrets.json
 .env
 .env.*
 
+## User Uploads (runtime)
+PatiVet/wwwroot/uploads/
+
 ## Databases
 *.db
 *.db-shm

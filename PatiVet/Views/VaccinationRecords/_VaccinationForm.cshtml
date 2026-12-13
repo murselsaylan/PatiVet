@@ -1,0 +1,45 @@
+@model VaccinationRecord
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="VaccineName" class="form-label"></label>
+        <input asp-for="VaccineName" class="form-control" list="vaccineOptions" placeholder="Ör. Kuduz" />
+        <datalist id="vaccineOptions">
+            <option value="Kuduz"></option>
+            <option value="Karma (DHPPi)"></option>
+            <option value="Karma (FVRCP)"></option>
+            <option value="Lösemi (FeLV)"></option>
+            <option value="Leptospiroz"></option>
+            <option value="Bronşin (Kennel Cough)"></option>
+            <option value="Corona"></option>
+            <option value="İç-Dış Parazit"></option>
+        </datalist>
+        <span asp-validation-for="VaccineName" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="VeterinarianId" class="form-label"></label>
+        <select asp-for="VeterinarianId" asp-items="@(ViewData["Veterinarians"] as SelectList)" class="form-select">
+            <option value="">— Belirtilmedi / başka klinik —</option>
+        </select>
+        <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="AdministeredDate" class="form-label"></label>
+        <input asp-for="AdministeredDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="AdministeredDate" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="NextDueDate" class="form-label"></label>
+        <input asp-for="NextDueDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <div class="form-text">Tekrar dozu yoksa boş bırakabilirsiniz.</div>
+        <span asp-validation-for="NextDueDate" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label"></label>
+        <textarea asp-for="Notes" rows="3" class="form-control" placeholder="Seri no, yan etki gözlemi vb."></textarea>
+        <span asp-validation-for="Notes" class="text-danger small"></span>
+    </div>
+</div>
