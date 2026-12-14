@@ -1,0 +1,70 @@
+@model Appointment
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="mb-3">
+    <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="small text-decoration-none">&larr; @(Model.Pet?.Name ?? "Evcil Hayvan")</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h1 class="h5 mb-1">Randevu #@Model.Id</h1>
+                <div class="text-muted small">Oluşturulma: @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+            <span class="badge fs-6 @Model.Status.BadgeClass()">@Model.Status.ToTurkish()</span>
+        </div>
+
+        <dl class="row small mb-0">
+            <dt class="col-sm-4">Evcil Hayvan</dt>
+            <dd class="col-sm-8">@Model.Pet?.Name <span class="text-muted">(@Model.Pet?.Species)</span></dd>
+
+            <dt class="col-sm-4">Hizmet</dt>
+            <dd class="col-sm-8">@Model.ClinicService?.Name</dd>
+
+            <dt class="col-sm-4">Veteriner Hekim</dt>
+            <dd class="col-sm-8">
+                @Model.Veterinarian?.FullName
+                @if (!string.IsNullOrEmpty(Model.Veterinarian?.Specialization))
+                {
+                    <span class="text-muted">· @(Model.Veterinarian!.Specialization)</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4">Klinik</dt>
+            <dd class="col-sm-8">@(Model.Veterinarian?.Clinic?.Name ?? "—")</dd>
+
+            <dt class="col-sm-4">Tarih ve Saat</dt>
+            <dd class="col-sm-8">
+                @Model.AppointmentDate.ToString("dd.MM.yyyy")
+                (@TurkishDays.Name(Model.AppointmentDate.DayOfWeek)),
+                @Model.StartTime.ToString("HH:mm") – @Model.EndTime.ToString("HH:mm")
+            </dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.DurationMinutes)</dt>
+            <dd class="col-sm-8">@Model.DurationMinutes dk</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Price)</dt>
+            <dd class="col-sm-8">@Model.Price.ToString("N2") TL</dd>
+
+            <dt class="col-sm-4">@Html.DisplayNameFor(m => m.OwnerNotes)</dt>
+            <dd class="col-sm-8">@(Model.OwnerNotes ?? "—")</dd>
+
+            @if (!string.IsNullOrEmpty(Model.RejectionReason))
+            {
+                <dt class="col-sm-4">@Html.DisplayNameFor(m => m.RejectionReason)</dt>
+                <dd class="col-sm-8">@Model.RejectionReason</dd>
+            }
+            @if (!string.IsNullOrEmpty(Model.ExaminationNotes))
+            {
+                <dt class="col-sm-4">@Html.DisplayNameFor(m => m.ExaminationNotes)</dt>
+                <dd class="col-sm-8">@Model.ExaminationNotes</dd>
+            }
+        </dl>
+    </div>
+    <div class="card-footer bg-white border-0 d-flex gap-2">
+        <a asp-action="Create" asp-route-petId="@Model.PetId" class="btn btn-sm btn-outline-primary">Yeni Randevu Al</a>
+    </div>
+</div>

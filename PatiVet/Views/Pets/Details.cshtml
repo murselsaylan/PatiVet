@@ -58,7 +58,8 @@
                 </dl>
             </div>
             <div class="card-footer bg-white border-0 d-flex gap-2">
-                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Düzenle</a>
+                <a asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-sm btn-success">Randevu Al</a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                 <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Sil</a>
             </div>
         </div>
