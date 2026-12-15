@@ -140,9 +140,227 @@ public class AppointmentService : IAppointmentService
                 .ThenInclude(v => v!.Clinic)
             .FirstOrDefaultAsync(a => a.Id == appointmentId && a.OwnerId == ownerId, ct);
 
+    public Task<List<Appointment>> GetListForOwnerAsync(string ownerId, AppointmentStatus? status = null,
+        CancellationToken ct = default)
+    {
+        var query = _db.Appointments
+            .AsNoTracking()
+            .Include(a => a.Pet)
+            .Include(a => a.ClinicService)
+            .Include(a => a.Veterinarian)
+            .Where(a => a.OwnerId == ownerId);
+
+        if (status is AppointmentStatus selected)
+            query = query.Where(a => a.Status == selected);
+
+        return query
+            .OrderByDescending(a => a.AppointmentDate)
+            .ThenByDescending(a => a.StartTime)
+            .ToListAsync(ct);
+    }
+
+    public async Task<AppointmentResult> CancelByOwnerAsync(int appointmentId, string ownerId, CancellationToken ct = default)
+    {
+        var appointment = await _db.Appointments
+            .FirstOrDefaultAsync(a => a.Id == appointmentId && a.OwnerId == ownerId, ct);
+        if (appointment is null)
+            return AppointmentResult.NotFound();
+
+        if (!AppointmentRules.CanOwnerCancel(appointment))
+            return AppointmentResult.Fail("Bu randevu artık iptal edilemez.");
+
+        return await ChangeStatusAsync(appointment, AppointmentStatus.Cancelled, ct);
+    }
+
+    public async Task<List<StaffAppointment>> GetListForStaffAsync(AppointmentActor actor, AppointmentFilter filter,
+        CancellationToken ct = default)
+    {
+        IQueryable<Appointment> query = ScopeTo(actor)
+            .AsNoTracking()
+            .Include(a => a.Pet)
+            .Include(a => a.ClinicService)
+            .Include(a => a.Veterinarian);
+
+        if (filter.Status is AppointmentStatus status)
+            query = query.Where(a => a.Status == status);
+        if (filter.VeterinarianId is int veterinarianId)
+            query = query.Where(a => a.VeterinarianId == veterinarianId);
+        if (filter.Date is DateOnly date)
+            query = query.Where(a => a.AppointmentDate == date);
+
+        var appointments = await query
+            .OrderByDescending(a => a.AppointmentDate)
+            .ThenByDescending(a => a.StartTime)
+            .ToListAsync(ct);
+
+        return await AttachOwnersAsync(appointments, ct);
+    }
+
+    public Task<Dictionary<AppointmentStatus, int>> GetStatusCountsAsync(AppointmentActor actor, CancellationToken ct = default) =>
+        ScopeTo(actor)
+            .GroupBy(a => a.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Status, x => x.Count, ct);
+
+    public async Task<StaffAppointment?> GetForStaffAsync(int appointmentId, AppointmentActor actor, CancellationToken ct = default)
+    {
+        var appointment = await ScopeTo(actor)
+            .AsNoTracking()
+            .Include(a => a.Pet)
+            .Include(a => a.ClinicService)
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v!.Clinic)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
+        if (appointment is null)
+            return null;
+
+        var items = await AttachOwnersAsync(new List<Appointment> { appointment }, ct);
+        return items[0];
+    }
+
+    public async Task<AppointmentResult> ApproveAsync(int appointmentId, AppointmentActor actor, CancellationToken ct = default)
+    {
+        var appointment = await FindForUpdateAsync(appointmentId, actor, ct);
+        if (appointment is null)
+            return AppointmentResult.NotFound();
+
+        if (!AppointmentRules.CanDecide(appointment))
+            return AppointmentResult.Fail($"Yalnızca bekleyen randevular onaylanabilir (mevcut durum: {appointment.Status.ToTurkish()}).");
+
+        // Talepten sonra hekimin müsaitliği değişmiş olabilir; kurallar onay anında yeniden denetlenir.
+        var conflict = await CheckConflictAsync(appointment.VeterinarianId, appointment.AppointmentDate,
+            appointment.StartTime, appointment.DurationMinutes, appointment.Id, ct);
+        if (conflict is not null)
+            return AppointmentResult.Fail($"Randevu onaylanamadı: {conflict}");
+
+        return await ChangeStatusAsync(appointment, AppointmentStatus.Approved, ct);
+    }
+
+    public async Task<AppointmentResult> RejectAsync(int appointmentId, AppointmentActor actor, string? reason,
+        CancellationToken ct = default)
+    {
+        var appointment = await FindForUpdateAsync(appointmentId, actor, ct);
+        if (appointment is null)
+            return AppointmentResult.NotFound();
+
+        if (!AppointmentRules.CanDecide(appointment))
+            return AppointmentResult.Fail($"Yalnızca bekleyen randevular reddedilebilir (mevcut durum: {appointment.Status.ToTurkish()}).");
+
+        var text = NormalizeText(reason);
+        if (text is null)
+            return AppointmentResult.Fail("Red nedeni zorunludur.");
+        if (text.Length > AppointmentRules.MaxRejectionReasonLength)
+            return AppointmentResult.Fail($"Red nedeni en fazla {AppointmentRules.MaxRejectionReasonLength} karakter olabilir.");
+
+        appointment.RejectionReason = text;
+        return await ChangeStatusAsync(appointment, AppointmentStatus.Rejected, ct);
+    }
+
+    public async Task<AppointmentResult> CompleteAsync(int appointmentId, AppointmentActor actor, string? examinationNotes = null,
+        CancellationToken ct = default)
+    {
+        var appointment = await FindForUpdateAsync(appointmentId, actor, ct);
+        if (appointment is null)
+            return AppointmentResult.NotFound();
+
+        if (appointment.Status != AppointmentStatus.Approved)
+            return AppointmentResult.Fail($"Yalnızca onaylanmış randevular tamamlanabilir (mevcut durum: {appointment.Status.ToTurkish()}).");
+        if (!AppointmentRules.CanComplete(appointment))
+            return AppointmentResult.Fail("Randevu, randevu gününden önce tamamlandı olarak işaretlenemez.");
+
+        // Muayene notu tıbbi kayıttır: yalnızca randevunun hekimi yazabilir.
+        if (!actor.IsAdmin)
+        {
+            var error = ApplyExaminationNotes(appointment, examinationNotes);
+            if (error is not null)
+                return AppointmentResult.Fail(error);
+        }
+
+        return await ChangeStatusAsync(appointment, AppointmentStatus.Completed, ct);
+    }
+
+    public async Task<AppointmentResult> UpdateExaminationNotesAsync(int appointmentId, AppointmentActor actor,
+        string? examinationNotes, CancellationToken ct = default)
+    {
+        if (actor.IsAdmin)
+            return AppointmentResult.Fail("Muayene notunu yalnızca randevunun hekimi yazabilir.");
+
+        var appointment = await FindForUpdateAsync(appointmentId, actor, ct);
+        if (appointment is null)
+            return AppointmentResult.NotFound();
+
+        if (appointment.Status != AppointmentStatus.Completed)
+            return AppointmentResult.Fail("Muayene notu yalnızca tamamlanmış randevularda güncellenebilir.");
+
+        var error = ApplyExaminationNotes(appointment, examinationNotes);
+        if (error is not null)
+            return AppointmentResult.Fail(error);
+
+        appointment.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+        return AppointmentResult.Success(appointment);
+    }
+
     // ---------------------------------------------------------------------
     // Yardımcılar
     // ---------------------------------------------------------------------
+
+    /// <summary>Erişim kapsamı: Admin tüm randevular, hekim yalnızca kendi hesabına bağlı kaydın randevuları.</summary>
+    private IQueryable<Appointment> ScopeTo(AppointmentActor actor)
+    {
+        if (actor.IsAdmin)
+            return _db.Appointments;
+
+        var userId = actor.UserId;
+        return _db.Appointments.Where(a => a.Veterinarian!.UserId == userId);
+    }
+
+    private Task<Appointment?> FindForUpdateAsync(int appointmentId, AppointmentActor actor, CancellationToken ct) =>
+        ScopeTo(actor).FirstOrDefaultAsync(a => a.Id == appointmentId, ct);
+
+    private async Task<AppointmentResult> ChangeStatusAsync(Appointment appointment, AppointmentStatus status, CancellationToken ct)
+    {
+        var previous = appointment.Status;
+        appointment.Status = status;
+        appointment.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+
+        _logger.LogInformation("Randevu #{Id} durumu değişti: {Previous} -> {Status}", appointment.Id, previous, status);
+        return AppointmentResult.Success(appointment);
+    }
+
+    /// <summary>Randevulara hayvan sahibinin ad ve iletişim bilgilerini ekler (tek ek sorgu).</summary>
+    private async Task<List<StaffAppointment>> AttachOwnersAsync(List<Appointment> appointments, CancellationToken ct)
+    {
+        var ownerIds = appointments.Select(a => a.OwnerId).Distinct().ToList();
+        var owners = await _db.Users
+            .AsNoTracking()
+            .Where(u => ownerIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, ct);
+
+        return appointments
+            .Select(a => owners.TryGetValue(a.OwnerId, out var owner)
+                ? new StaffAppointment(a, owner.FullName, owner.Email, owner.PhoneNumber)
+                : new StaffAppointment(a, "—", null, null))
+            .ToList();
+    }
+
+    /// <summary>Notu doğrular ve randevuya yazar; geçersizse hata mesajını döndürür.</summary>
+    private static string? ApplyExaminationNotes(Appointment appointment, string? examinationNotes)
+    {
+        var text = NormalizeText(examinationNotes);
+        if (text is null)
+            return "Muayene notu zorunludur.";
+        if (text.Length > AppointmentRules.MaxExaminationNotesLength)
+            return $"Muayene notu en fazla {AppointmentRules.MaxExaminationNotesLength} karakter olabilir.";
+
+        appointment.ExaminationNotes = text;
+        return null;
+    }
+
+    /// <summary>Boş metni <c>null</c> yapar; satır sonlarını tarayıcıdaki karakter sayımıyla eşitler.</summary>
+    private static string? NormalizeText(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? null : text.Replace("\r\n", "\n").Trim();
 
     private Task<Veterinarian?> FindBookableVeterinarianAsync(int veterinarianId, int clinicServiceId, CancellationToken ct) =>
         _db.Veterinarians

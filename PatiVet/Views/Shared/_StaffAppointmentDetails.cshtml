@@ -1,0 +1,125 @@
+@model StaffAppointmentDetailsViewModel
+@* Admin ve veteriner hekim panellerinde ortak kullanılır; formlar geçerli denetleyici/alana gönderilir. *@
+@{
+    var a = Model.Item.Appointment;
+    var canDecide = AppointmentRules.CanDecide(a);
+    var canComplete = AppointmentRules.CanComplete(a);
+    var canEditNotes = !Model.IsAdmin && a.Status == AppointmentStatus.Completed;
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="small text-decoration-none">&larr; Randevular</a>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger py-2" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 mb-1">Randevu #@a.Id</h2>
+                        <div class="text-muted small">Oluşturulma: @a.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    </div>
+                    <span class="badge fs-6 @a.Status.BadgeClass()">@a.Status.ToTurkish()</span>
+                </div>
+
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4">Tarih ve Saat</dt>
+                    <dd class="col-sm-8">
+                        @a.AppointmentDate.ToString("dd.MM.yyyy")
+                        (@TurkishDays.Name(a.AppointmentDate.DayOfWeek)),
+                        @a.StartTime.ToString("HH:mm") – @a.EndTime.ToString("HH:mm")
+                        <span class="text-muted">(@a.DurationMinutes dk)</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@a.ClinicService?.Name <span class="text-muted">· @a.Price.ToString("N2") TL</span></dd>
+
+                    <dt class="col-sm-4">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@a.Veterinarian?.FullName <span class="text-muted">· @a.Veterinarian?.Clinic?.Name</span></dd>
+
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">
+                        @a.Pet?.Name
+                        <span class="text-muted">(@a.Pet?.Species · @a.Pet?.Breed · @a.Pet?.WeightKg.ToString("0.##") kg)</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Hayvan Sahibi</dt>
+                    <dd class="col-sm-8">
+                        @Model.Item.OwnerName
+                        <div class="text-muted">@Model.Item.OwnerEmail @Model.Item.OwnerPhone</div>
+                    </dd>
+
+                    <dt class="col-sm-4">Hasta Sahibi Notu</dt>
+                    <dd class="col-sm-8" style="white-space: pre-line;">@(a.OwnerNotes ?? "—")</dd>
+
+                    @if (!string.IsNullOrEmpty(a.RejectionReason))
+                    {
+                        <dt class="col-sm-4">Red Nedeni</dt>
+                        <dd class="col-sm-8" style="white-space: pre-line;">@a.RejectionReason</dd>
+                    }
+                    @if (a.Status == AppointmentStatus.Completed)
+                    {
+                        <dt class="col-sm-4">Hekim Muayene Notu</dt>
+                        <dd class="col-sm-8" style="white-space: pre-line;">@(a.ExaminationNotes ?? "—")</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">İşlemler</div>
+            <div class="card-body">
+                @if (canDecide)
+                {
+                    <form asp-action="Approve" asp-route-id="@a.Id" method="post">
+                        <button type="submit" class="btn btn-success w-100">Randevuyu Onayla</button>
+                    </form>
+                    <hr />
+                    <form asp-action="Reject" asp-route-id="@a.Id" method="post" novalidate>
+                        <label asp-for="RejectionReason" class="form-label small"></label>
+                        <textarea asp-for="RejectionReason" rows="3" class="form-control" placeholder="Üyeye gösterilecek kısa açıklama"></textarea>
+                        <span asp-validation-for="RejectionReason" class="text-danger small"></span>
+                        <button type="submit" class="btn btn-outline-danger w-100 mt-2">Randevuyu Reddet</button>
+                    </form>
+                }
+                else if (canComplete && Model.IsAdmin)
+                {
+                    <p class="small text-muted">Muayene notunu yalnızca randevunun hekimi ekleyebilir.</p>
+                    <form asp-action="Complete" asp-route-id="@a.Id" method="post">
+                        <button type="submit" class="btn btn-primary w-100">Tamamlandı Olarak İşaretle</button>
+                    </form>
+                }
+                else if (canComplete || canEditNotes)
+                {
+                    <form asp-action="@(canComplete ? "Complete" : "UpdateNotes")" asp-route-id="@a.Id" method="post" novalidate>
+                        <label asp-for="ExaminationNotes" class="form-label small"></label>
+                        <textarea asp-for="ExaminationNotes" rows="6" class="form-control" placeholder="Bulgular, tanı, uygulanan tedavi ve öneriler"></textarea>
+                        <span asp-validation-for="ExaminationNotes" class="text-danger small"></span>
+                        <button type="submit" class="btn btn-primary w-100 mt-2">@(canComplete ? "Notu Kaydet ve Tamamla" : "Muayene Notunu Güncelle")</button>
+                    </form>
+                }
+                else if (a.Status == AppointmentStatus.Approved)
+                {
+                    <p class="small text-muted mb-0">Randevu onaylandı. Randevu günü geldiğinde buradan tamamlandı olarak işaretlenebilir.</p>
+                }
+                else
+                {
+                    <p class="small text-muted mb-0">Bu randevu için yapılabilecek bir işlem bulunmuyor.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

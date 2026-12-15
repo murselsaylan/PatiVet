@@ -57,7 +57,7 @@ erDiagram
 - [x] **Faz 5:** Admin Paneli — Veteriner Hekim, uzmanlık, hizmet eşleştirme ve müsaitlik saatleri CRUD
 - [x] **Faz 6:** Üye Paneli — Evcil Hayvan CRUD (fotoğraf yükleme + sahiplik koruması) ve Aşı Kayıtları CRUD
 - [x] **Faz 7:** Ortak servis katmanı ve çakışma kontrollü randevu oluşturma akışı
-- [ ] **Faz 8:** Randevu onay/red mekanizması (Admin & Veteriner) ve hekim muayene notları
+- [x] **Faz 8:** Randevu onay/red mekanizması (Admin & Veteriner) ve hekim muayene notları
 - [ ] **Faz 9:** REST API ve LINQ tabanlı raporlama uçları (DTO + HTTP durum kodları)
 - [ ] **Faz 10:** MCP Sunucusu (`uygun_saatler`, `asi_takvimi`, `randevu_olustur`), son testler ve final `README.md` raporu
 

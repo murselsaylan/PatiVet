@@ -1,4 +1,5 @@
 using PatiVet.Models.Entities;
+using PatiVet.Models.Enums;
 
 namespace PatiVet.Services;
 
@@ -34,4 +35,34 @@ public interface IAppointmentService
 
     /// <summary>Yalnızca ilgili üyeye ait randevuyu (ilişkili verileriyle) döndürür; aksi halde <c>null</c>.</summary>
     Task<Appointment?> GetForOwnerAsync(int appointmentId, string ownerId, CancellationToken ct = default);
+
+    /// <summary>Üyenin kendi randevuları (en yeni tarih önce), isteğe bağlı durum filtresiyle.</summary>
+    Task<List<Appointment>> GetListForOwnerAsync(string ownerId, AppointmentStatus? status = null, CancellationToken ct = default);
+
+    /// <summary>Üyenin kendi randevusunu iptal eder (Bekliyor veya saati gelmemiş Onaylandı).</summary>
+    Task<AppointmentResult> CancelByOwnerAsync(int appointmentId, string ownerId, CancellationToken ct = default);
+
+    /// <summary>Personelin erişebildiği randevular: Admin hepsini, hekim yalnızca kendisininkileri görür.</summary>
+    Task<List<StaffAppointment>> GetListForStaffAsync(AppointmentActor actor, AppointmentFilter filter, CancellationToken ct = default);
+
+    /// <summary>Personelin erişebildiği randevuların durum bazında sayıları.</summary>
+    Task<Dictionary<AppointmentStatus, int>> GetStatusCountsAsync(AppointmentActor actor, CancellationToken ct = default);
+
+    /// <summary>Personelin erişebildiği tek randevu; kapsam dışındaysa <c>null</c>.</summary>
+    Task<StaffAppointment?> GetForStaffAsync(int appointmentId, AppointmentActor actor, CancellationToken ct = default);
+
+    /// <summary>Bekliyor → Onaylandı. Müsaitlik ve çakışma kuralları onay anında yeniden denetlenir.</summary>
+    Task<AppointmentResult> ApproveAsync(int appointmentId, AppointmentActor actor, CancellationToken ct = default);
+
+    /// <summary>Bekliyor → Reddedildi. Red nedeni zorunludur ve üyeye gösterilir.</summary>
+    Task<AppointmentResult> RejectAsync(int appointmentId, AppointmentActor actor, string? reason, CancellationToken ct = default);
+
+    /// <summary>
+    /// Onaylandı → Tamamlandı (randevu gününden itibaren). Hekim için muayene notu zorunludur;
+    /// Admin muayene notu yazamaz, yalnızca durumu günceller.
+    /// </summary>
+    Task<AppointmentResult> CompleteAsync(int appointmentId, AppointmentActor actor, string? examinationNotes = null, CancellationToken ct = default);
+
+    /// <summary>Tamamlanmış randevunun muayene notunu günceller; yalnızca randevunun hekimi yapabilir.</summary>
+    Task<AppointmentResult> UpdateExaminationNotesAsync(int appointmentId, AppointmentActor actor, string? examinationNotes, CancellationToken ct = default);
 }

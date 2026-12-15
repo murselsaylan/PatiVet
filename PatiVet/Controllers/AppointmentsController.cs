@@ -12,7 +12,7 @@ using PatiVet.Services;
 namespace PatiVet.Controllers;
 
 /// <summary>
-/// Üye paneli: randevu oluşturma akışı. Tüm iş kuralları (müsaitlik, hizmet süresi, çakışma)
+/// Üye paneli: randevu oluşturma, "Randevularım" listesi ve iptal. Tüm iş kuralları (müsaitlik, hizmet süresi, çakışma)
 /// <see cref="IAppointmentService"/> içindedir; denetleyici yalnızca formu ve sahiplik bağlamını yönetir.
 /// </summary>
 [Authorize(Roles = AppRoles.Member)]
@@ -33,6 +33,17 @@ public class AppointmentsController : Controller
     }
 
     private string CurrentUserId => _userManager.GetUserId(User) ?? string.Empty;
+
+    // GET: /Appointments?status=Pending
+    public async Task<IActionResult> Index(AppointmentStatus? status)
+    {
+        var model = new MemberAppointmentListViewModel
+        {
+            Status = status,
+            Appointments = await _appointments.GetListForOwnerAsync(CurrentUserId, status, HttpContext.RequestAborted)
+        };
+        return View(model);
+    }
 
     // GET: /Appointments/Create?petId=3&serviceId=2
     public async Task<IActionResult> Create(int? petId, int? serviceId)
@@ -104,6 +115,23 @@ public class AppointmentsController : Controller
         // Sahiplik koruması: başka bir üyenin randevu id'si yazılırsa 404 döner.
         var appointment = await _appointments.GetForOwnerAsync(id.Value, CurrentUserId, HttpContext.RequestAborted);
         return appointment is null ? NotFound() : View(appointment);
+    }
+
+    // POST: /Appointments/Cancel/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var result = await _appointments.CancelByOwnerAsync(id, CurrentUserId, HttpContext.RequestAborted);
+        if (result.IsNotFound)
+            return NotFound();
+
+        if (result.Succeeded)
+            TempData["Success"] = "Randevunuz iptal edildi.";
+        else
+            TempData["Error"] = result.ErrorMessage;
+
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     // GET: /Appointments/Veterinarians?serviceId=2  (form içi dinamik liste)

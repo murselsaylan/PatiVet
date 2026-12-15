@@ -1,0 +1,67 @@
+@model MemberAppointmentListViewModel
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Randevularım</h1>
+    <a asp-action="Create" class="btn btn-primary btn-sm">+ Randevu Al</a>
+</div>
+
+<ul class="nav nav-pills small mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index">Tümü</a>
+    </li>
+    @foreach (var status in Enum.GetValues<AppointmentStatus>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Status == status ? "active" : "")" asp-action="Index" asp-route-status="@status">@status.ToTurkish()</a>
+        </li>
+    }
+</ul>
+
+<div class="card border-0 shadow-sm">
+    @if (Model.Appointments.Count == 0)
+    {
+        <div class="card-body text-muted">
+            @(Model.Status is null ? "Henüz randevunuz bulunmuyor." : "Bu durumda randevunuz bulunmuyor.")
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih ve Saat</th>
+                        <th>Evcil Hayvan</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner Hekim</th>
+                        <th class="text-end">Ücret</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Appointments)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                <div class="fw-semibold">@a.AppointmentDate.ToString("dd.MM.yyyy")</div>
+                                <div class="small text-muted">@a.StartTime.ToString("HH:mm") – @a.EndTime.ToString("HH:mm")</div>
+                            </td>
+                            <td>@a.Pet?.Name</td>
+                            <td>@a.ClinicService?.Name</td>
+                            <td>@a.Veterinarian?.FullName</td>
+                            <td class="text-end text-nowrap">@a.Price.ToString("N2") TL</td>
+                            <td><span class="badge @a.Status.BadgeClass()">@a.Status.ToTurkish()</span></td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

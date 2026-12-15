@@ -1,0 +1,10 @@
+@model StaffAppointmentDetailsViewModel
+@{
+    ViewData["Title"] = $"Randevu #{Model.Item.Appointment.Id}";
+}
+
+<partial name="_StaffAppointmentDetails" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

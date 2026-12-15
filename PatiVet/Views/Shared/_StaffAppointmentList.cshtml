@@ -1,0 +1,103 @@
+@model StaffAppointmentListViewModel
+@* Admin ve veteriner hekim panellerinde ortak kullanılır; bağlantılar geçerli denetleyici/alana göre üretilir. *@
+@{
+    var date = Model.Date is DateOnly selectedDate ? selectedDate.ToString("yyyy-MM-dd") : "";
+    var totalCount = Model.StatusCounts.Values.Sum();
+    var hasFilter = Model.Status is not null || Model.VeterinarianId is not null || Model.Date is not null;
+}
+
+@if (Model.Warning is not null)
+{
+    <div class="alert alert-warning">@Model.Warning</div>
+}
+
+<ul class="nav nav-pills small mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index">Tümü (@totalCount)</a>
+    </li>
+    @foreach (var status in Enum.GetValues<AppointmentStatus>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Status == status ? "active" : "")" asp-action="Index" asp-route-status="@status">@status.ToTurkish() (@Model.StatusCounts.GetValueOrDefault(status))</a>
+        </li>
+    }
+</ul>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    @if (Model.Status is not null)
+    {
+        <input type="hidden" name="status" value="@Model.Status" />
+    }
+    @if (Model.Veterinarians is not null)
+    {
+        <div class="col-sm-5 col-lg-4">
+            <label for="veterinarianId" class="form-label small mb-1">Veteriner Hekim</label>
+            <select id="veterinarianId" name="veterinarianId" asp-items="Model.Veterinarians" class="form-select form-select-sm">
+                <option value="">Tüm hekimler</option>
+            </select>
+        </div>
+    }
+    <div class="col-sm-4 col-lg-3">
+        <label for="date" class="form-label small mb-1">Tarih</label>
+        <input id="date" name="date" type="date" value="@date" class="form-control form-control-sm" />
+    </div>
+    <div class="col-auto d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary">Filtrele</button>
+        @if (hasFilter)
+        {
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Temizle</a>
+        }
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="card-body text-muted">@(hasFilter ? "Seçilen filtrelere uygun randevu bulunmuyor." : "Henüz randevu bulunmuyor.")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih ve Saat</th>
+                        <th>Evcil Hayvan / Sahibi</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner Hekim</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        var a = item.Appointment;
+                        <tr>
+                            <td class="text-nowrap">
+                                <div class="fw-semibold">@a.AppointmentDate.ToString("dd.MM.yyyy")</div>
+                                <div class="small text-muted">@a.StartTime.ToString("HH:mm") – @a.EndTime.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <div>@a.Pet?.Name <span class="small text-muted">(@a.Pet?.Species)</span></div>
+                                <div class="small text-muted">@item.OwnerName</div>
+                            </td>
+                            <td>@a.ClinicService?.Name</td>
+                            <td>@a.Veterinarian?.FullName</td>
+                            <td><span class="badge @a.Status.BadgeClass()">@a.Status.ToTurkish()</span></td>
+                            <td class="text-end text-nowrap">
+                                @if (AppointmentRules.CanDecide(a))
+                                {
+                                    <form asp-action="Approve" asp-route-id="@a.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                    </form>
+                                }
+                                <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

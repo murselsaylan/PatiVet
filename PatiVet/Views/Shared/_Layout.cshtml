@@ -35,7 +35,16 @@
                                 <a class="nav-link" asp-area="" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
                             </li>
                             <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Create">Randevu Al</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(AppRoles.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="VetAppointments" asp-action="Index">Hekim Randevuları</a>
                             </li>
                         }
                         @if (User.IsInRole(AppRoles.Admin))
@@ -45,6 +54,7 @@
                                 <ul class="dropdown-menu shadow-sm">
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Genel Bakış</a></li>
                                     <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Appointments" asp-action="Index">Randevular</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Clinics" asp-action="Index">Klinikler</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="ClinicServices" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veterinarians" asp-action="Index">Veteriner Hekimler</a></li>
