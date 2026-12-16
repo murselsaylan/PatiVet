@@ -1,6 +1,11 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PatiVet.Data;
 using PatiVet.Models.Entities;
@@ -34,10 +39,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
     options.LogoutPath = "/Account/Logout";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // /api altındaki uçlar HTML giriş sayfasına yönlendirmek yerine 401/403 durum kodu döndürür.
+    var redirectToLogin = options.Events.OnRedirectToLogin;
+    options.Events.OnRedirectToLogin = context => IsApiRequest(context.Request)
+        ? WriteApiProblemAsync(context, StatusCodes.Status401Unauthorized, "Bu işlem için oturum açmalısınız.")
+        : redirectToLogin(context);
+
+    var redirectToAccessDenied = options.Events.OnRedirectToAccessDenied;
+    options.Events.OnRedirectToAccessDenied = context => IsApiRequest(context.Request)
+        ? WriteApiProblemAsync(context, StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz bulunmuyor.")
+        : redirectToAccessDenied(context);
 });
 
 // Ortak servis katmanı: MVC, REST API ve MCP araçları aynı iş kurallarını kullanır.
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IVeterinarianQueryService, VeterinarianQueryService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -46,10 +65,16 @@ builder.Services.AddControllersWithViews(options =>
     messages.SetValueMustBeANumberAccessor(field => $"{field} alanı sayısal bir değer olmalıdır.");
     messages.SetValueMustNotBeNullAccessor(value => "Bu alan zorunludur.");
     messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' değeri {field} alanı için geçersiz.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"'{value}' değeri geçersiz.");
     messages.SetMissingBindRequiredValueAccessor(field => $"{field} alanı zorunludur.");
     messages.SetMissingKeyOrValueAccessor(() => "Bu alan zorunludur.");
     messages.SetUnknownValueIsInvalidAccessor(field => $"{field} alanı için girilen değer geçersiz.");
     messages.SetValueIsInvalidAccessor(value => $"'{value}' değeri geçersiz.");
+})
+.AddJsonOptions(options =>
+{
+    // Türkçe karakterler JSON yanıtlarında \u0131 gibi kaçış dizileri yerine okunur biçimde yazılır.
+    options.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All);
 });
 
 var app = builder.Build();
@@ -94,3 +119,19 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+static bool IsApiRequest(HttpRequest request) => request.Path.StartsWithSegments("/api");
+
+static Task WriteApiProblemAsync(RedirectContext<CookieAuthenticationOptions> context, int statusCode, string detail)
+{
+    context.Response.StatusCode = statusCode;
+    return context.Response.WriteAsJsonAsync(
+        new ProblemDetails
+        {
+            Status = statusCode,
+            Title = statusCode == StatusCodes.Status401Unauthorized ? "Oturum gerekli" : "Erişim reddedildi",
+            Detail = detail
+        },
+        options: null,
+        contentType: "application/problem+json");
+}
