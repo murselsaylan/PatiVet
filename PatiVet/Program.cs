@@ -1,14 +1,19 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
 using PatiVet.Data;
+using PatiVet.Mcp;
 using PatiVet.Models.Entities;
+using PatiVet.Models.Enums;
 using PatiVet.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,11 +57,30 @@ builder.Services.ConfigureApplicationCookie(options =>
         : redirectToAccessDenied(context);
 });
 
+// MCP istemcileri çerez kullanamadığı için /mcp ucu süreli Bearer anahtarıyla korunur (POST /api/auth/token).
+// Varsayılan şema Identity çerezi olarak kalır.
+builder.Services
+    .AddAuthentication()
+    .AddBearerToken(IdentityConstants.BearerScheme, options =>
+        options.BearerTokenExpiration = TimeSpan.FromHours(8));
+
 // Ortak servis katmanı: MVC, REST API ve MCP araçları aynı iş kurallarını kullanır.
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IVeterinarianQueryService, VeterinarianQueryService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IPetQueryService, PetQueryService>();
+
+// MCP sunucusu: durumsuz (stateless) modda her istek kendi kimlik doğrulaması ve DI kapsamıyla işlenir.
+builder.Services.AddHttpContextAccessor();
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<PatiVetTools>(new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+    {
+        // Araç yanıtlarında Türkçe karakterler okunur biçimde yazılır.
+        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
+    });
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -117,6 +141,13 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// Araçlar yalnızca üyenin kendi verileriyle çalıştığı için uç, Uye rolündeki Bearer anahtarı sahiplerine açıktır.
+app.MapMcp("/mcp").RequireAuthorization(new AuthorizeAttribute
+{
+    AuthenticationSchemes = IdentityConstants.BearerScheme,
+    Roles = AppRoles.Member
+});
 
 app.Run();
 
