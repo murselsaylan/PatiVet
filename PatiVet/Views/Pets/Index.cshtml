@@ -48,7 +48,7 @@ else
                             <div class="small mt-2">
                                 @if (upcoming is not null)
                                 {
-                                    <span class="badge bg-info text-dark">Sıradaki aşı: @upcoming.NextDueDate!.Value.ToString("dd.MM.yyyy")</span>
+                                    <span class="badge bg-info text-dark">Sıradaki aşı: @(upcoming.NextDueDate!.Value.ToString("dd.MM.yyyy"))</span>
                                 }
                                 @if (overdueCount > 0)
                                 {
